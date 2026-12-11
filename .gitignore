@@ -1,0 +1,14 @@
+.venv/
+.pytest_cache/
+__pycache__/
+data/
+dist/
+build/
+release/
+*.spec
+
+.env
+.env.*
+*.sqlite*
+*.pem
+*.key
