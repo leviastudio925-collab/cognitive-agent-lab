@@ -1,14 +1,17 @@
 // Prefer a short first phrase, then use longer phrases to preserve prosody.
-function phraseEnd(text, first, final) {
+function phraseEnd(text, first, final, conversational = false) {
     const chinese = /[\u3400-\u9fff]/u.test(text);
-    const limit = chinese ? (first ? 24 : 56) : (first ? 80 : 160);
+    let limit = chinese ? (first ? 24 : 56) : (first ? 80 : 160);
+    if (conversational) limit = chinese ? (first ? 42 : 84) : (first ? 110 : 200);
+    const minClause = conversational ? (first ? 10 : 22) : (first ? 2 : 16);
     const sample = text.slice(0, limit);
     const punctuation = /[。！？!?；;：:\n.,，、]/gu;
     for (const match of sample.matchAll(punctuation)) {
         const i = match.index, mark = match[0];
         if (/[.,，:]/u.test(mark) && /\d/u.test(text[i - 1] || '') &&
             (/\d/u.test(text[i + 1] || '') || (!final && i + 1 === text.length))) continue;
-        if (/[,，、:：]/u.test(mark) && i < (first ? 2 : 16)) continue;
+        if (conversational && mark === '、') continue;
+        if (/[,，、:：]/u.test(mark) && i < minClause) continue;
         if (!/[\p{L}\p{N}]/u.test(sample.slice(0, i))) continue;
         return i + 1 + (text.slice(i + 1).match(/^[”’」』）"'。！？!?]*/u)[0].length);
     }
@@ -49,6 +52,7 @@ function startNarration(onFirstSound = () => {}) {
     playback = controller;
     const output = deviceId('audiooutput');
     const voice = voicePreset();
+    const conversational = $('dialogueStyle').value === 'xiaozhi';
     const speed = Number($('voiceSpeed').value);
     const systemBrowser = voice === 'system' && !output && !window.chrome?.webview;
     let queue;
@@ -61,7 +65,7 @@ function startNarration(onFirstSound = () => {}) {
         if (signal.aborted || finished) return;
         pending += text;
         let cut;
-        while ((cut = phraseEnd(pending, first, final)) > 0) {
+        while ((cut = phraseEnd(pending, first, final, conversational)) > 0) {
             const phrase = pending.slice(0, cut).trim();
             pending = pending.slice(cut);
             if (!/[\p{L}\p{N}]/u.test(phrase)) continue;
@@ -96,6 +100,11 @@ function startNarration(onFirstSound = () => {}) {
 
     async function play() {
         try {
+            if (streamVoiceMode.value === 'stream' && voice !== 'system' &&
+                (!output || 'setSinkId' in AudioContext.prototype)) {
+                await playStreamingVoice(reader, voice, speed, output, signal, started);
+                return;
+            }
             if (output || replyAudio.sinkId) await replyAudio.setSinkId(output);
             let clip = await fetchClip();
             while (clip && !signal.aborted) {
@@ -127,6 +136,8 @@ function speakReply(text) {
     return narration.done;
 }
 
-if ($('voiceOut').checked && voicePreset() !== 'system') {
-    fetch('/api/speech/prepare', {method:'POST'}).catch(() => {});
-}
+loadPresets().then(() => {
+    if ($('voiceOut').checked && voicePreset() !== 'system') {
+        fetch('/api/speech/prepare', {method:'POST'}).catch(() => {});
+    }
+}).catch(error => toast(error.message));

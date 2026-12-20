@@ -19,7 +19,7 @@ def main():
         engine = ModelEngine()
         app.state.engine = engine
     server = uvicorn.Server(uvicorn.Config(app, log_config=None, access_log=False,
-                                           ws='none', loop='asyncio', http='h11'))
+                                           ws='wsproto', loop='asyncio', http='h11'))
     worker = None
     with socket.socket() as listener:
         try:
@@ -39,7 +39,7 @@ def main():
             webview.settings['ALLOW_DOWNLOADS'] = True
             window = webview.create_window('Cognitive Agent Lab', 'http://127.0.0.1:8765',
                                   width=1360, height=850, min_size=(760, 560),
-                                  background_color='#111417', text_select=True)
+                                  background_color='#ffffff', text_select=True)
             if sys.platform == 'win32':
                 from app.device_access import configure_device_access
                 configure_device_access(window)

@@ -1,0 +1,16 @@
+[
+  {"tag":"qwen3:1.7b","name":"Qwen3 1.7B","category":"chat","bytes":1359293444,"description":"日常中文问答和连续语音对话。","recommended":true},
+  {"tag":"qwen3-vl:2b","name":"Qwen3-VL 2B","category":"vision","bytes":1889519687,"description":"用摄像头观察物品、画面和环境。","recommended":true},
+  {"tag":"qwen3.5:4b","name":"Qwen3.5 4B","category":"vision","bytes":3324173934,"description":"结合图像和文字进行多轮问答。"},
+  {"tag":"gemma3:4b","name":"Gemma 3 4B","category":"vision","bytes":3350272403,"description":"描述照片、识别场景并回答追问。"},
+  {"tag":"qwen3:4b","name":"Qwen3 4B","category":"chat","bytes":2497293931,"description":"中文写作、文本整理和人物对话。"},
+  {"tag":"llama3.2:3b","name":"Llama 3.2 3B","category":"chat","bytes":2019393189,"description":"英文写作、摘要和日常问答。"},
+  {"tag":"qwen2.5-coder:3b","name":"Qwen2.5-Coder 3B","category":"code","bytes":1929912626,"description":"解释代码、补全函数和编写脚本。"},
+  {"tag":"qwen2.5-coder:7b","name":"Qwen2.5-Coder 7B","category":"code","bytes":4683087561,"description":"多步骤代码修改和程序解释。"},
+  {"tag":"qwen3-vl:4b","name":"Qwen3-VL 4B","category":"vision","bytes":3336619180,"description":"理解截图、图表和摄像头画面。"},
+  {"tag":"qwen3.5:2b","name":"Qwen3.5 2B","category":"vision","bytes":2683396812,"description":"轻量图文问答和画面描述。"},
+  {"tag":"qwen3:0.6b","name":"Qwen3 0.6B","category":"chat","bytes":522653767,"description":"短句回复与轻量对话测试。"},
+  {"tag":"gemma3:1b","name":"Gemma 3 1B","category":"chat","bytes":806067407,"description":"简短文本问答，下载体积较小。"},
+  {"tag":"qwen3:8b","name":"Qwen3 8B","category":"chat","bytes":5225388164,"description":"较长的文本分析与写作。"},
+  {"tag":"qwen3-vl:8b","name":"Qwen3-VL 8B","category":"vision","bytes":6190971699,"description":"画面细节和图文分析，显存需求较高。"}
+]

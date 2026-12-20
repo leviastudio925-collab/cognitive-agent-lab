@@ -1,3 +1,7 @@
+const dialogueStyle = $('dialogueStyle');
+dialogueStyle.value = localStorage.getItem('cal_dialogue_style') === 'xiaozhi' ? 'xiaozhi' : 'standard';
+dialogueStyle.onchange = () => localStorage.setItem('cal_dialogue_style', dialogueStyle.value);
+
 async function* readJsonLines(response) {
     if (!response.ok) throw Error((await response.json()).detail || '本地请求失败');
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -40,19 +44,30 @@ async function readReply(endpoint, payload, onDelta) {
 async function send(text = null, includeImage = null, microphone = false) {
     if (busy) return;
     const message = (text ?? $('prompt').value).trim();
-    const cloud = $('provider').value === 'openai';
+    const provider = $('provider').value;
+    const cloud = provider !== 'local';
     const model = activeModel();
     if (!message) return toast('请输入问题');
-    if (!model) return toast('请先在模型管理中选择模型');
+    if (!model || (cloud && !keyConfigured)) {
+        $('watch').checked = false;
+        stopListening();
+        chooseLibrary(false);
+        openSettings('models');
+        if (!model && provider === 'doubao') $('doubaoId').focus();
+        else if (cloud) $('apiKey').focus();
+        return;
+    }
     let image = null;
     try {
         if (includeImage ?? $('addVision').checked) image = frame();
     } catch (e) { return toast(e.message) }
 
     const key = scope();
-    const payload = {model, text:message, mode, image, microphone,
+    const payload = {model, text:message, mode, image, microphone, dialogue_style:dialogueStyle.value,
         cuda:$('cudaEnabled').checked, system:$('system').value,
         agent_id:Number($('agentSelect').value) || null};
+    if (provider === 'qwen') payload.region = $('qwenRegion').value;
+    const endpoint = cloud ? '/api/' + provider + '/chat/stream' : '/api/chat/stream';
     const start = performance.now();
     let bubble, firstSound, elapsed;
     function updateTiming() {
@@ -65,8 +80,8 @@ async function send(text = null, includeImage = null, microphone = false) {
 
     busy = true;
     $('sendButton').disabled = true;
-    $('runStatus').textContent = cloud ? 'OpenAI 正在生成…' : '本地生成中…';
-    addBubble('user', message, image ? 'CAMERA FRAME ATTACHED' : 'LOCAL INPUT');
+    $('runStatus').textContent = cloud ? providerName() + ' 正在生成…' : '本地生成中…';
+    addBubble('user', message, image ? '附带摄像头画面' : fmtDate(Date.now()/1000));
     $('prompt').value = '';
     if (!$('voiceOut').checked) stopSpeech();
     const narration = $('voiceOut').checked ? startNarration(() => {
@@ -74,7 +89,7 @@ async function send(text = null, includeImage = null, microphone = false) {
         updateTiming();
     }) : null;
     try {
-        elapsed = await readReply(cloud ? '/api/openai/chat/stream' : '/api/chat/stream', payload, delta => {
+        elapsed = await readReply(endpoint, payload, delta => {
             if (key !== scope()) return;
             if (!bubble) {
                 bubble = addBubble('assistant', '', model);
@@ -93,6 +108,7 @@ async function send(text = null, includeImage = null, microphone = false) {
         }
         $('responseTime').textContent = elapsed;
         loadActivity();
+        refreshRecent();
     } catch (e) {
         narration?.stop();
         if (key !== scope()) return;
@@ -103,6 +119,6 @@ async function send(text = null, includeImage = null, microphone = false) {
         if (key !== scope()) narration?.stop();
         busy = false;
         $('sendButton').disabled = false;
-        $('runStatus').textContent = 'Ready';
+        $('runStatus').textContent = '';
     }
 }

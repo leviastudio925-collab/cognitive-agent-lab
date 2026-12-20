@@ -1,14 +1,12 @@
 """CPU-only Kokoro synthesis. Speaker IDs match the packaged ONNX metadata."""
 import io
-import os
-from pathlib import Path
-import sys
 import threading
 import wave
 
 import numpy as np
 
-MODEL_NAME = 'kokoro-int8-multi-lang-v1_0'
+from app import components
+
 SPEAKERS = {
     'zf_xiaoxiao': (47, '晓晓 · 女声'), 'zf_xiaobei': (45, '晓贝 · 女声'),
     'zf_xiaoni': (46, '晓妮 · 女声'), 'zf_xiaoyi': (48, '晓伊 · 女声'),
@@ -20,16 +18,16 @@ _model = None
 
 
 def model_dir():
-    if getattr(sys, 'frozen', False):
-        return Path(sys.executable).parent / 'voices' / MODEL_NAME
-    return Path(os.getenv('LOCALAPPDATA', Path.home())) / 'CognitiveAgentLab' / 'models' / MODEL_NAME
+    return components.location('kokoro') or components.managed_dir('kokoro')
 
 
 def _load_model():
     import sherpa_onnx as so
     global _model
     if _model is None:
-        folder = model_dir()
+        folder = components.location('kokoro')
+        if not folder:
+            raise ValueError('请在模型管理中下载 Kokoro 朗读音色。')
         def file(name):
             return str(folder / name)
         config = so.OfflineTtsKokoroModelConfig(
@@ -48,14 +46,38 @@ def prepare_voice():
         _load_model()
 
 
-def synthesize(text, speaker, speed):
+def clean_kokoro_audio(samples, sample_rate):
+    """Remove DC drift and the two narrow tones measured in the bundled vocoder."""
+    # A symmetric FIR lets us cut these bands without shifting phrase boundaries.
+    radius = max(1, round(0.016 * sample_rate))
+    offsets = np.arange(-radius, radius + 1) / sample_rate
+    window = np.hanning(len(offsets))
+    window /= window.sum()
+    rejected = window.copy()
+    for hz in (4800, 9600):
+        if hz < sample_rate / 2:
+            rejected += 2 * window * np.cos(2 * np.pi * hz * offsets)
+    kernel = -rejected.astype(np.float32)
+    kernel[radius] += 1
+    padded = np.pad(samples, radius, mode='edge')
+    return np.convolve(padded, kernel, mode='valid')
+
+
+def synthesize_pcm(text, speaker, speed):
     with _lock:
         audio = _load_model().generate(text, sid=SPEAKERS[speaker][0], speed=speed)
     samples = np.asarray(audio.samples, dtype=np.float32)
     if not samples.size:
         raise ValueError('这段文字未生成可播放的声音。')
+    samples = clean_kokoro_audio(samples, audio.sample_rate)
+    pcm = (np.clip(samples, -1, 1) * 32767).astype('<i2').tobytes()
+    return pcm, audio.sample_rate
+
+
+def synthesize(text, speaker, speed):
+    pcm, rate = synthesize_pcm(text, speaker, speed)
     output = io.BytesIO()
     with wave.open(output, 'wb') as wav:
-        wav.setparams((1, 2, audio.sample_rate, 0, 'NONE', ''))
-        wav.writeframes((np.clip(samples, -1, 1) * 32767).astype('<i2').tobytes())
+        wav.setparams((1, 2, rate, 0, 'NONE', ''))
+        wav.writeframes(pcm)
     return output.getvalue()

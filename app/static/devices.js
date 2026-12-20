@@ -9,7 +9,8 @@ const replyAudio = new Audio();
 let playback = null;
 let listRequest = 0;
 const nativeAccess = () => window.pywebview?.api?.device_access;
-const voicePreset = () => localStorage.getItem('cal_voice_preset') || 'zf_xiaoxiao';
+let kokoroAvailable = false;
+const voicePreset = () => kokoroAvailable ? localStorage.getItem('cal_voice_preset') || 'zf_xiaoxiao' : 'system';
 $('cudaEnabled').checked = localStorage.getItem('cal_cuda') !== 'off';
 $('cudaEnabled').onchange = () => {
     localStorage.setItem('cal_cuda', $('cudaEnabled').checked ? 'on' : 'off');
@@ -18,13 +19,19 @@ $('cudaEnabled').onchange = () => {
 };
 async function computeStatus() {
     const el = $('computeState');
+    if ($('provider').value !== 'local') {
+        el.textContent = '当前由在线模型生成回复。切回本机后可使用 CUDA 加速。';
+        return;
+    }
     try {
         const {models} = await api('/api/inference/status');
+        if ($('provider').value !== 'local') return;
         el.textContent = models.length ? '已加载：' + models.map(m => m.name + (m.vram ? ' · GPU ' + Math.round(m.vram/1048576) + ' MiB' : ' · CPU')).join('，') : '模型待加载。首次对话后可在此查看实际显存占用。';
     } catch (e) { el.textContent = e.message }
 }
 async function loadPresets() {
     const {voices} = await api('/api/voices');
+    kokoroAvailable = voices.some(v => v.id !== 'system');
     const field = $('voicePreset');
     field.replaceChildren(...voices.map(v => new Option(v.name, v.id)));
     field.value = voices.some(v => v.id === voicePreset()) ? voicePreset() : 'system';
@@ -155,6 +162,7 @@ for (const [kind, {select}] of Object.entries(deviceKinds)) {
 $('openDevices').onclick = () => {
     deviceDialog.showModal();
     showSettingsPage(activeSettingsPage);
+    if (activeSettingsPage === 'devices') refreshComponents();
     $('resetAccess').hidden = !nativeAccess();
     loadPresets().catch(e => deviceMessage(e.message));
     computeStatus();

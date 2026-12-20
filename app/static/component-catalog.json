@@ -1,0 +1,123 @@
+{
+  "engine": {
+    "directory": "ollama-0.40.21",
+    "source": "https://github.com/ollama/ollama/releases/download/v0.40.21/",
+    "files": [
+      {
+        "name": "ollama-windows-amd64.zip",
+        "offset": 1027733763,
+        "bytes": 714807338,
+        "sha256": "cd968f46c55ddd73c2ca782408d52f33b48b1d7dc39d07cce331d75832a4d347"
+      }
+    ]
+  },
+  "zipformer": {
+    "directory": "zipformer-zh-en",
+    "source": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20/resolve/98590b7ed6443e77b714204da2757d75e1a642f4/",
+    "files": [
+      {
+        "name": "decoder-epoch-99-avg-1.int8.onnx",
+        "bytes": 13091040,
+        "sha256": "1a70c593d71e53f023f5f55b0b4cfff5055abb786ee3992e5f63dc2e273cc4fa"
+      },
+      {
+        "name": "encoder-epoch-99-avg-1.int8.onnx",
+        "bytes": 181895032,
+        "sha256": "8fa764187a261844f859d7143ebaa563af5d10adfece4c18a8f414c88cba2a9b"
+      },
+      {
+        "name": "joiner-epoch-99-avg-1.int8.onnx",
+        "bytes": 3228404,
+        "sha256": "1ed689c5ed19dbaa725d9d191bb4822b5f4855a39e1ffd28cbc1f340d25b2ee0"
+      },
+      {
+        "name": "tokens.txt",
+        "bytes": 56317,
+        "sha256": "a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3"
+      }
+    ]
+  },
+  "kokoro": {
+    "directory": "kokoro-int8-multi-lang-v1_0",
+    "source": "https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_0/resolve/57adb37fc0e8d4bd430cfc1b8f8c2294945b9af2/",
+    "files": [
+      {
+        "name": "date-zh.fst",
+        "bytes": 59154,
+        "sha256": "eb8aa079ae3cb81d8f4404992f39d61a0cb990947512b5b8d1e54d1f6980e718"
+      },
+      {
+        "name": "lexicon-us-en.txt",
+        "bytes": 5956885,
+        "sha256": "7daaab53a181be9885b853a8582bf1838186317e5dadacbcef9c426d6fa0da14"
+      },
+      {
+        "name": "lexicon-zh.txt",
+        "bytes": 2365182,
+        "sha256": "902bc2d20ac7c449c5ecbbbb23c89d12119c03ed5b8ed27f114f0260c9e35229"
+      },
+      {
+        "name": "LICENSE",
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "name": "model.int8.onnx",
+        "bytes": 114202993,
+        "sha256": "75635ea3b85a32d00094dcdd61a258aba87c160f7c264c304a7b3ae9d734195e"
+      },
+      {
+        "name": "number-zh.fst",
+        "bytes": 64482,
+        "sha256": "743f402181fcfebf76cc2f0546b71fa26476e626fbe4e460fb7b4c3a7a8bd5bd"
+      },
+      {
+        "name": "phone-zh.fst",
+        "bytes": 88630,
+        "sha256": "1ac2b6fa56b1442320c4de7db08353bab8963a2b57f365eebcdd3a2d3562f8d7"
+      },
+      {
+        "name": "tokens.txt",
+        "bytes": 687,
+        "sha256": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425"
+      },
+      {
+        "name": "voices.bin",
+        "bytes": 28200960,
+        "sha256": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29"
+      }
+    ]
+  },
+  "whisper": {
+    "directory": "whisper-small",
+    "source": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/",
+    "files": [
+      {
+        "name": "config.json",
+        "bytes": 2370,
+        "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828"
+      },
+      {
+        "name": "model.bin",
+        "bytes": 483546902,
+        "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+      },
+      {
+        "name": "tokenizer.json",
+        "bytes": 2203239,
+        "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+      },
+      {
+        "name": "vocabulary.txt",
+        "bytes": 459861,
+        "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+      },
+      {
+        "name": "silero_vad_v6.onnx",
+        "bytes": 1245151,
+        "sha256": "4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2",
+        "url": "https://raw.githubusercontent.com/SYSTRAN/faster-whisper/v1.2.1/faster_whisper/assets/silero_vad_v6.onnx"
+      }
+    ]
+  }
+}

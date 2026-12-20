@@ -1,37 +1,118 @@
-#deviceDialog { width: min(520px, 94vw); }
-.settings-pages {
-    display: flex;
-    gap: 6px;
-    padding: 0 22px 14px;
-}
-.settings-pages button {
-    background: transparent;
-    color: var(--muted);
-    padding: 7px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-}
-.settings-pages button[aria-pressed="true"] {
-    color: var(--accent);
-    background: var(--darkgreen);
-    border-color: #47705e;
-}
-#modelsPage h3 { font-size: 14px; margin: 0 0 6px; }
-#modelsPage .hint { margin: 8px 0 0; }
-#modelsPage select, #modelsPage input { min-width: 0; }
-#modelLibrary .model-row {
-    display: flex;
-    justify-content: space-between;
+#deviceDialog { position: fixed; inset: 0 0 0 var(--rail); width: calc(100% - var(--rail)); height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; background: #f8f9fb; overflow: auto; box-shadow: none; }
+#deviceDialog::backdrop { background: #15202b18; }
+.settings-head, .settings-pages, #devicesPage, #modelsPage { max-width: 960px; margin-inline: auto; padding-inline: clamp(20px,4vw,54px); }
+.settings-head { display: flex; align-items: center; gap: 17px; padding-block: 24px 14px; }
+.settings-head h2 { font-size: 28px; font-weight: 650; letter-spacing: -.8px; }
+.back { background: transparent; border: 0; color: #66707d; padding-left: 0; }
+.settings-pages { display: flex; gap: 6px; }
+.settings-pages button { border: 0; border-bottom: 2px solid #dce0e7; border-radius: 0; color: #566171; background: transparent; padding: 13px 17px; }
+.settings-pages button[aria-pressed="true"] { border-bottom-color: var(--blue); color: var(--blue); font-weight: 600; }
+.settings-pages .ic { margin-right: 4px; }
+#devicesPage, #modelsPage { padding-block: 16px 30px; }
+#deviceDialog section, #devicesPage footer, .transfer { margin-bottom: 10px; padding: 16px 20px; background: white; border: 1px solid var(--line); border-radius: 10px; }
+#deviceDialog section > label { display: block; margin-bottom: 8px; font-weight: 600; }
+#deviceDialog .input { min-width: 0; }
+#deviceDialog .hint { margin: 6px 0 0; }
+#devicesPage footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+#devicesPage footer button { flex: none; }
+#deviceMessage { color: var(--muted); font-size: 12px; }
+#voiceSpeed { max-width: 230px; }
+#modelsPage h3 { font-size: 15px; margin: 0 0 6px; }
+#deviceDialog .model-provider, #deviceDialog .active-model {
+    display: grid;
+    grid-template-columns: minmax(145px, 1fr) minmax(0, 1.65fr);
     align-items: center;
-    gap: 14px;
-    padding: 10px 0;
+    gap: 3px 18px;
 }
-.model-row + .model-row { border-top: 1px solid var(--border); }
-.model-row strong { display: block; font-weight: 560; overflow-wrap: anywhere; }
-.model-row small { display: block; color: var(--muted); }
-.model-row .in-use { color: var(--accent); font-size: 12px; white-space: nowrap; }
-.model-row button, #customModelForm button { flex: none; }
-.transfer { padding: 12px 22px 16px; background: #161d1d; overflow-wrap: anywhere; }
-.transfer progress { width: 100%; height: 7px; accent-color: var(--accent); }
-#transferText { display: block; font-size: 12px; }
-#transferBox[data-error="true"] { color: #f3b2a4; }
+#deviceDialog .model-provider > label, #deviceDialog .active-model > label { margin: 0; }
+.active-model .hint { grid-column: 2; }
+.cloud-fields { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; margin-bottom: 12px; }
+.cloud-fields label { display: grid; gap: 8px; font-weight: 600; }
+.cloud-fields .input { font-weight: 400; }
+#doubaoOptions .cloud-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#doubaoId[readonly] { background: #f8f9fb; color: #586578; }
+#doubaoId[aria-invalid="true"] { border-color: #b84040; }
+#doubaoOptions:has([aria-invalid="true"]) #doubaoHint { color: #a63838; }
+#cloudTest, .key-status { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.key-status { justify-content: space-between; margin-top: 8px; }
+#deviceDialog .key-status .hint, #deviceDialog #testResult { margin: 0; }
+#removeKey { font-size: 12px; color: #a63838; padding: 0; }
+#cloudTest { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+#testResult { flex: 1; min-width: 145px; }
+#testResult[data-state="ok"] { color: #176b46; }
+#testResult[data-state="error"] { color: #a63838; }
+.library-heading, .library-filters, .model-card-head, .model-card-foot, .model-action {
+    display: flex;
+    align-items: center;
+}
+.library-heading, .model-card-foot { justify-content: space-between; gap: 8px; }
+#modelsPage .library-heading h3 { font-size: 18px; margin: 0; }
+.library-scope { display: inline-flex; background: #f2f4f7; padding: 3px; border-radius: 8px; }
+.library-scope button { border: 1px solid transparent; background: transparent; color: #596574; padding: 4px 10px; font-size: 12px; }
+.library-scope button[aria-pressed="true"] { color: #1d2837; background: white; border-color: #e0e4e9; box-shadow: 0 1px 2px #17202d0a; }
+#libraryInstalled { margin-left: 2px; font-variant-numeric: tabular-nums; }
+.library-hint, #libraryCount, #libraryEmpty { color: var(--muted); }
+.library-hint { margin: 5px 0 15px; font-size: 12px; }
+.library-filters { gap: 8px; }
+.library-search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; border: 1px solid #dce0e6; border-radius: 7px; padding: 0 10px; color: #738092; }
+.library-search:focus-within { border-color: var(--blue); }
+.library-search input { border: 0; padding: 7px 0; min-width: 0; width: 100%; color: var(--ink); background: transparent; }
+.library-search input:focus-visible { outline-offset: 0; }
+#modelCategory { flex: none; width: auto; }
+#libraryCount { font-size: 12px; margin: 13px 0 8px; }
+#modelLibrary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 10px; }
+.model-card { display: flex; flex-direction: column; min-width: 0; padding: 14px; background: white; border: 1px solid #dce1e8; border-radius: 9px; }
+.model-card.selected { background: #f6f9ff; border-color: #80a6ed; }
+.model-card-head { gap: 9px; }
+.model-glyph { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 8px; font-size: 18px; color: #51698b; background: #eef2f8; }
+.model-glyph.vision { color: #396d65; background: #ecf4f1; }
+.model-glyph.code { color: #71608f; background: #f2eff7; }
+.model-card-title { min-width: 0; }
+.model-card-title h4 { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.model-card-title code { display: block; margin-top: 2px; color: #697587; font: 11px/1.4 Consolas, monospace; overflow-wrap: anywhere; }
+.model-rec { margin-left: auto; flex: none; align-self: flex-start; padding: 2px 5px; border-radius: 4px; background: #eef1f5; color: #4f6074; font-size: 10px; }
+.model-desc { margin: 12px 0; font-size: 12px; color: #49566a; }
+.model-card-foot { margin-top: auto; }
+.model-meta { color: #626e80; font-size: 12px; }
+.model-action { gap: 5px; padding: 4px 9px; font-size: 12px; }
+.model-action:not(:disabled):hover { background: #eff4ff; border-color: #98b4e3; }
+.model-action.in-use { background: transparent; border-color: transparent; color: #245ab3; opacity: 1; }
+.card-progress { width: 100%; height: 5px; margin-top: 8px; accent-color: var(--blue); }
+#libraryEmpty { padding: 24px 8px; text-align: center; }
+#clearModelFilters { margin-top: 10px; }
+.manual-model summary { cursor: pointer; font-weight: 600; }
+.manual-model label { display: block; margin: 12px 0 5px; }
+@media (max-width: 550px) {
+    #deviceDialog .model-provider, #deviceDialog .active-model { grid-template-columns: 1fr; }
+    .active-model .hint { grid-column: 1; }
+    .cloud-fields, #doubaoOptions .cloud-fields { grid-template-columns: 1fr; }
+    #deviceDialog .library-panel { padding-inline: 12px; }
+}
+.transfer { position: sticky; bottom: 8px; box-shadow: 0 3px 12px #1c2d4110; font-size: 13px; overflow-wrap: anywhere; }
+.transfer progress { width: 100%; height: 6px; accent-color: var(--blue); }
+#transferBox[data-error="true"] { color: #a63838; }
+@media(max-width: 740px){ #deviceDialog { left: 0; width: 100%; }.settings-head,.settings-pages,#devicesPage,#modelsPage { padding-inline: 14px; } }
+
+#modelTabs { display: flex; gap: 5px; padding: 4px; margin: 0 0 14px; width: fit-content; border: 1px solid var(--line); border-radius: 9px; background: #eef1f5; }
+#modelTabs button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 6px; padding: 6px 14px; background: transparent; color: #596574; font-size: 13px; }
+#modelTabs button[aria-pressed="true"] { background: white; border-color: #dbe1ea; color: #1c304a; box-shadow: 0 1px 2px #24344d10; font-weight: 600; }
+#modelsPage .resource-panel h3 { font-size: 17px; margin-bottom: 4px; }
+#modelsPage .resource-panel .library-hint { margin-bottom: 4px; }
+#enginePanel .pack-row { padding-block: 0; }
+#audioDownloads, .pack-row { display: flex; align-items: center; gap: 14px; }
+#audioDownloads { justify-content: space-between; }
+.pack-row { padding-block: 18px; }
+.pack-row + .pack-row { border-top: 1px solid var(--line); }
+.pack-row:last-child { padding-bottom: 4px; }
+.pack-row .model-glyph { width: 40px; height: 40px; font-size: 20px; color: #43619a; background: #eef4ff; }
+.pack-info { min-width: 0; flex: 1; }
+.pack-info strong { font-size: 15px; font-weight: 620; overflow-wrap: anywhere; }
+.pack-status { display: inline-block; color: #657383; margin-left: 10px; font-size: 12px; }
+.pack-status.ready { color: #19764a; }
+.pack-row .button, #manageAudioPacks { flex: none; gap: 5px; }
+.pack-row .button:not(:disabled):hover { background: #f4f8ff; border-color: #a5bce5; }
+.pack-desc, .pack-info small { font-size: 12px; margin-top: 4px; color: #5c6a7c; }
+.pack-progress { display: block; margin-top: 8px; width: 100%; height: 6px; accent-color: var(--blue); }
+.pack-error { margin-top: 5px; color: #a63838; font-size: 12px; overflow-wrap: anywhere; }
+#getStarted { color: var(--blue); }
+@media (max-width: 520px) { .pack-row .model-glyph { display: none; } .pack-row { gap: 7px; } }

@@ -41,6 +41,7 @@ def test_cloud_image_and_stream(cloud, monkeypatch, completed):
         assert req.get_header('Authorization') == 'Bearer unit-test-placeholder'
         payload = json.loads(req.data)
         assert payload['store'] is False and payload['stream'] is True
+        assert '面对面聊天' in payload['instructions']
         assert payload['input'][0] == {'role':'user','content':'cloud history'}
         assert len(payload['input']) == 3
         assert payload['input'][-1]['content'] == [
@@ -50,7 +51,7 @@ def test_cloud_image_and_stream(cloud, monkeypatch, completed):
             chunks.append({'type':'response.completed'})
         return io.BytesIO(b''.join(b'event: notification\ndata: '+json.dumps(event).encode()+b'\n\n' for event in chunks))
     monkeypatch.setattr(openai_api.transport, 'open', mock_open)
-    req = {'model':'gpt-5.4-mini','text':'看图','microphone':True,'image':png}
+    req = {'model':'gpt-5.4-mini','text':'看图','microphone':True,'image':png,'dialogue_style':'xiaozhi'}
     res = client.post('/api/openai/chat/stream', json=req)
     events = [json.loads(line) for line in res.text.splitlines()]
     assert events[0] == {'delta':'这是一张图。'}

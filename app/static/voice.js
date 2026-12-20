@@ -12,7 +12,9 @@ function stopListening() {
         session.stream?.getTracks().forEach(track => track.stop());
         session.context?.close().catch(() => {});
     }
-    $('recordButton').textContent = '◉ Mic';
+    showRecordingState(false);
+    $('liveWords').hidden = true;
+    $('liveWords').textContent = '';
     $('speechState').textContent = '麦克风已关闭';
 }
 
@@ -35,6 +37,7 @@ async function captureUtterance(session) {
         session.analyser.getFloatTimeDomainData(samples);
         const rms = Math.sqrt(samples.reduce((sum, v) => sum + v*v, 0) / samples.length);
         const now = performance.now();
+        updateMeter(rms, now - started);
         if (rms > 0.018) { heard = true; lastVoice = now }
         if (now - started > 20000 || (session.auto && heard && now - lastVoice > 800)) recorder.stop();
     }, 80);
@@ -43,19 +46,35 @@ async function captureUtterance(session) {
         return heard || !session.auto ? blob : null;
     } finally {
         clearInterval(timer);
+        if (listening === session) resetMeter();
     }
 }
 
 async function listen(auto) {
     stopListening();
+    if (auto && (!activeModel() || ($('provider').value !== 'local' && !keyConfigured))) {
+        chooseLibrary(false);
+        openSettings('models');
+        return;
+    }
+    const streaming = streamVoiceMode.value === 'stream';
+    if (missingVoiceModel(streaming ? 'zipformer' : 'whisper')) {
+        showSpeechPacks();
+        return;
+    }
     const session = {auto, controller: new AbortController()};
     listening = session;
+    showRecordingState(true, auto);
     $('continuous').checked = auto;
     try {
-        if (!window.MediaRecorder) throw Error('当前浏览器不支持录音');
-        if (auto && !activeModel()) throw Error('请先选择对话模型');
+        if (!streaming && !window.MediaRecorder) throw Error('当前浏览器不支持录音');
         session.context = new AudioContext();
         await session.context.resume();
+        if (streaming) {
+            $('speechState').textContent = '准备流式识别…';
+            if (!session.context.audioWorklet) throw Error('此浏览器无法实时采集，请在语音设置中选择整段识别。');
+            await session.context.audioWorklet.addModule('/static/voice-capture.js');
+        }
         session.analyser = session.context.createAnalyser();
         do {
             while (listening === session && (busy || playback || window.speechSynthesis?.speaking || window.speechSynthesis?.pending)) await delay(100);
@@ -78,21 +97,27 @@ async function listen(auto) {
                     }
                 };
             }
-            $('speechState').textContent = auto ? '正在听，停顿后自动回答' : '正在录音';
-            $('recordButton').textContent = auto ? '结束对话' : '结束录音';
-            const blob = await captureUtterance(session);
+            let text;
+            if (streaming) {
+                $('speechState').textContent = '准备流式识别…';
+                text = await captureStreaming(session);
+            } else {
+                $('speechState').textContent = auto ? '正在听，停顿后自动回答' : '正在录音';
+                const blob = await captureUtterance(session);
+                if (listening !== session) break;
+                if (!blob) continue;
+                $('speechState').textContent = '本地转写中…';
+                const form = new FormData();
+                form.append('file', blob, 'microphone.webm');
+                const result = await api('/api/transcribe', {method:'POST', body:form, signal:session.controller.signal});
+                text = result.text;
+            }
             if (listening !== session) break;
-            if (!blob) continue;
-            $('speechState').textContent = '本地转写中…';
-            const form = new FormData();
-            form.append('file', blob, 'microphone.webm');
-            const result = await api('/api/transcribe', {method:'POST', body:form, signal:session.controller.signal});
-            if (listening !== session) break;
-            if (result.text && auto) {
+            if (text && auto) {
                 $('speechState').textContent = '模型回答中…';
-                await send(result.text, null, true);
-            } else if (result.text) {
-                $('prompt').value = ($('prompt').value + ' ' + result.text).trim();
+                await send(text, null, true);
+            } else if (text) {
+                $('prompt').value = ($('prompt').value + ' ' + text).trim();
             }
         } while (auto && listening === session);
     } catch (e) {
@@ -105,7 +130,8 @@ async function listen(auto) {
 $('continuous').onchange = () => $('continuous').checked ? listen(true) : stopListening();
 $('recordButton').onclick = () => {
     if (!listening) return listen(false);
-    if (!listening.auto && listening.recorder?.state === 'recording') listening.recorder.stop();
+    if (!listening.auto && listening.finish) listening.finish();
+    else if (!listening.auto && listening.recorder?.state === 'recording') listening.recorder.stop();
     else stopListening();
 };
 $('interrupt').onclick = stopSpeech;

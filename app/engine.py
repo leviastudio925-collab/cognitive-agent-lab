@@ -1,10 +1,8 @@
 """Own a private, loopback-only Ollama process tree for one Windows session."""
 import json
 import os
-from pathlib import Path
 import socket
 import subprocess
-import sys
 import threading
 import time
 import uuid
@@ -16,11 +14,12 @@ import win32job
 import win32process
 import win32event
 
+from app import components
+
 
 def engine_binary():
-    if getattr(sys, 'frozen', False):
-        return Path(sys.executable).parent / 'engine' / 'ollama.exe'
-    return Path(os.getenv('CAL_ENGINE_DIR', Path(os.environ['LOCALAPPDATA']) / 'Programs' / 'Ollama')) / 'ollama.exe'
+    directory = components.location('engine') or components.managed_dir('engine')
+    return directory / 'ollama.exe'
 
 
 class ModelEngine:
@@ -66,7 +65,7 @@ class ModelEngine:
     def _start(self):
         exe = engine_binary()
         if not exe.is_file():
-            raise RuntimeError('找不到内置推理引擎，请重新运行安装程序。')
+            raise RuntimeError('请在模型管理中下载本地推理引擎。')
         with socket.socket() as available:
             available.bind(('127.0.0.1', 0))
             port = available.getsockname()[1]

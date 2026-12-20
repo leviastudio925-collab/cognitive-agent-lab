@@ -9,7 +9,8 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from app.natural_voice import SPEAKERS, model_dir, prepare_voice, synthesize
+from app import components
+from app.natural_voice import SPEAKERS, prepare_voice, synthesize
 
 router = APIRouter()
 slots = threading.BoundedSemaphore(2)
@@ -43,7 +44,7 @@ COMMAND = base64.b64encode(SCRIPT.encode('utf-16le')).decode('ascii')
 
 @router.get('/api/voices')
 def voices():
-    available = (model_dir() / 'model.int8.onnx').is_file()
+    available = components.location('kokoro') is not None
     return {'voices': [{'id': k, 'name': v[1]} for k, v in SPEAKERS.items() if available]
             + [{'id':'system','name':'Windows 系统语音'}]}
 

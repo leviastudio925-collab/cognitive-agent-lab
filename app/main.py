@@ -15,7 +15,7 @@ import urllib.request
 from pathlib import Path
 from typing import Literal, Optional
 
-from app import openai_api
+from app import components, doubao_api, openai_api, qwen_api, stream_voice
 from app.speech import router as speech_router
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
@@ -43,17 +43,27 @@ asr_lock = threading.Lock()
 inference_lock = threading.Lock()
 cpu_models = set()
 
-def qwen_tag(name):
+MODEL_CATALOG = json.loads((BASE / 'static' / 'model-catalog.json').read_text('utf-8'))
+CATALOG_TAGS = {entry['tag'] for entry in MODEL_CATALOG}
+
+
+def local_model_tag(name):
+    if name in CATALOG_TAGS:
+        return True
     return bool(re.fullmatch(r'qwen[a-z0-9._-]*(?::[a-z0-9._-]+)?', name)) and 'cloud' not in name
 
-app = FastAPI(title='Cognitive Agent Lab', version='0.3.4', docs_url='/api/docs')
+app = FastAPI(title='Cognitive Agent Lab', version='0.5.3', docs_url='/api/docs')
 app.include_router(speech_router)
+app.include_router(stream_voice.router)
+app.include_router(components.router)
 
 
+@contextmanager
 def db():
-    conn = sqlite3.connect(DB)
-    conn.row_factory = sqlite3.Row
-    return conn
+    # SQLite's own context manager ends the transaction but leaves the file open.
+    with closing(sqlite3.connect(DB)) as conn, conn:
+        conn.row_factory = sqlite3.Row
+        yield conn
 
 
 def setup():
@@ -99,8 +109,18 @@ class ChatRequest(BaseModel):
     mode: str = Field(default='conversation', max_length=32)
     agent_id: Optional[int] = None
     microphone: bool = False
+    dialogue_style: Literal['standard', 'xiaozhi'] = 'standard'
     image: Optional[str] = None  # JPEG base64, not a filesystem path
     system: str = Field(default='', max_length=4000)
+
+class QwenChatRequest(ChatRequest):
+    model: qwen_api.Model
+    region: qwen_api.Region = 'cn-beijing'
+
+
+class DoubaoChatRequest(ChatRequest):
+    model: doubao_api.Model
+
 
 class AgentRequest(BaseModel):
     name: str = Field(min_length=1, max_length=120)
@@ -119,8 +139,14 @@ class PullRequest(BaseModel):
 def index():
     return FileResponse(BASE / 'static' / 'index.html')
 
+def needs_engine():
+    return getattr(app.state, 'engine', None) is not None and not components.location('engine')
+
+
 @app.get('/api/health')
 def health():
+    if needs_engine():
+        return {'ollama':False, 'models':0, 'backend':'ready', 'needs_engine':True}
     try:
         models = request_ollama('/api/tags', timeout=3).get('models', [])
         return {'ollama':True,'models':len(models),'backend':'ready'}
@@ -129,19 +155,28 @@ def health():
 
 @app.get('/api/inference/status')
 def inference_status():
+    if needs_engine():
+        return {'models': []}
     loaded = request_ollama('/api/ps', timeout=4).get('models', [])
     return {'models': [{'name': m.get('name'), 'vram': m.get('size_vram', 0)} for m in loaded]}
 
 
+@app.get('/api/models/catalog')
+def model_catalog():
+    return MODEL_CATALOG
+
+
 @app.get('/api/models')
 def models():
+    if needs_engine():
+        return {'models': [], 'needs_engine': True}
     result = request_ollama('/api/tags', timeout=8)
-    return {'models':[{'name':m.get('name',''),'size':m.get('size',0),'details':m.get('details',{})} for m in result.get('models',[]) if qwen_tag(m.get('name','')) and not m.get('remote_model')]}
+    return {'models':[{'name':m.get('name',''),'size':m.get('size',0),'details':m.get('details',{})} for m in result.get('models',[]) if local_model_tag(m.get('name','')) and not (m.get('remote_model') or m.get('remote_host'))]}
 
 @app.post('/api/models/pull')
 def pull(req: PullRequest):
-    if not qwen_tag(req.model):
-        raise HTTPException(400,'Only Qwen model tags are allowed.')
+    if not local_model_tag(req.model):
+        raise HTTPException(400,'请选择模型库中的模型，或输入本地 Qwen 标签。')
     payload = {'model':req.model, 'stream':req.stream}
     if req.stream:
         return ndjson_response(pull_frames(payload))
@@ -166,19 +201,26 @@ def pull_frames(payload):
     yield json.dumps({'error':detail}, ensure_ascii=False) + '\n'
 
 
-def chat_messages(req, cloud=False):
+def chat_messages(req, cloud_prefix=None):
     if req.mode not in ('conversation','vision','agent','experiment'):
         raise HTTPException(400,'Unsupported mode')
     with db() as c:
         agent = c.execute('SELECT * FROM agents WHERE id=?',(req.agent_id,)).fetchone() if req.agent_id else None
     if req.agent_id and not agent:
         raise HTTPException(404,'Agent not found')
-    system = ('You are a local research assistant in a Human–AI cognition installation. '
-              'Clearly distinguish visible/said evidence from uncertain inference. '
-              'Do not claim to have feelings, subjective experience, or direct access to someone’s mental state. '
-              'Reply naturally in the language the person used. ')
+    system = ('You are a research assistant in a Human–AI cognition installation. '
+              if req.dialogue_style == 'standard' else '')
+    system += ('Clearly distinguish visible/said evidence from uncertain inference. '
+               'Do not claim to have feelings, subjective experience, or direct access to someone’s mental state. '
+               'Reply naturally in the language the person used. ')
     if req.microphone:
         system += 'For spoken replies, start with a short, informative sentence and use natural pauses. '
+    if req.dialogue_style == 'xiaozhi':
+        system += ('像面对面聊天那样接话，用对方的语言说得轻松、简短。'
+                   '闲聊时，对方在分享生活里的小事，就挑一个具体细节，用一两句口语回应，以陈述句收尾。'
+                   '从新的内容说起，省去复述和客套。对方需要帮忙时直接解答，要步骤或代码时完整给出。'
+                   '确实缺少关键信息时再问一个问题。你是通过软件聊天，只根据文字、附带画面和人物资料说话，'
+                   '不编造自己的生活经历或现场见闻。 ')
     if agent:
         system += (' You are simulating a fictionalized dialogue persona based on authorized notes. '
                    'Never claim to literally be the original human. Label uncertain memories as uncertain. '
@@ -194,9 +236,14 @@ def chat_messages(req, cloud=False):
     # A short local conversation context; images are deliberately NOT saved.
     with db() as c:
         history = "SELECT kind,content FROM events WHERE mode=? AND agent_id IS ? AND kind IN ('user','assistant')"
-        if cloud:
-            history += " AND model LIKE 'gpt-%'"
-        recent = c.execute(history + ' ORDER BY id DESC LIMIT 12', (req.mode,req.agent_id)).fetchall()
+        params = [req.mode, req.agent_id]
+        if cloud_prefix:
+            history += " AND model LIKE ?"
+            params.append(cloud_prefix + '%')
+        else:
+            history += " AND model NOT LIKE 'gpt-%' AND model NOT LIKE '百炼·%' AND model NOT LIKE ?"
+            params.append(doubao_api.HISTORY_PREFIX + '%')
+        recent = c.execute(history + ' ORDER BY id DESC LIMIT 12', params).fetchall()
     for e in reversed(recent):
         messages.append({'role':'user' if e['kind']=='user' else 'assistant','content':e['content']})
     msg = {'role':'user','content':req.text}
@@ -217,13 +264,13 @@ def chat_messages(req, cloud=False):
 
 def chat_payload(req, stream=False):
     messages = chat_messages(req)
-    if not qwen_tag(req.model):
-        raise HTTPException(400,'请选择本地 Qwen 模型')
+    if not local_model_tag(req.model):
+        raise HTTPException(400,'请选择支持的本地模型')
     info = request_ollama('/api/show','POST',{'model':req.model})
     if info.get('remote_model') or info.get('remote_host'):
         raise HTTPException(400,'仅支持本地权重')
     if req.image and 'vision' not in info.get('capabilities',[]):
-        raise HTTPException(400,'当前模型不支持图像，请选择 Qwen-VL')
+        raise HTTPException(400,'当前模型不支持图像，请在模型库中选择支持识图的模型')
     payload = {'model':req.model,'messages':messages,'stream':stream,'options':{'num_ctx':4096}}
     if not req.cuda:
         payload['options']['num_gpu'] = 0
@@ -306,11 +353,30 @@ def stream_chat(req: ChatRequest):
 
 @openai_api.router.post('/chat/stream')
 def cloud_chat(req: ChatRequest):
-    payload = openai_api.response_payload(req.model, chat_messages(req, cloud=True))
+    payload = openai_api.response_payload(req.model, chat_messages(req, cloud_prefix='gpt-'))
     return ndjson_response(reply_frames(req, openai_api.text_deltas(payload)))
 
 
+@qwen_api.router.post('/chat/stream')
+def qwen_chat(req: QwenChatRequest):
+    # Namespace cloud records without changing the database shared with earlier releases.
+    prefix = f'百炼·{qwen_api.SERVICES[req.region].label} / '
+    payload = qwen_api.response_payload(req.model, chat_messages(req, cloud_prefix=prefix))
+    record = req.model_copy(update={'model': prefix + req.model})
+    return ndjson_response(reply_frames(record, qwen_api.text_deltas(payload, req.region)))
+
+
+@doubao_api.router.post('/chat/stream')
+def doubao_chat(req: DoubaoChatRequest):
+    prefix = doubao_api.HISTORY_PREFIX
+    payload = doubao_api.response_payload(req.model, chat_messages(req, cloud_prefix=prefix))
+    record = req.model_copy(update={'model': prefix + req.model})
+    return ndjson_response(reply_frames(record, doubao_api.text_deltas(payload)))
+
+
+app.include_router(doubao_api.router)
 app.include_router(openai_api.router)
+app.include_router(qwen_api.router)
 
 
 def ndjson_response(frames):
@@ -390,15 +456,19 @@ def transcribe(file:UploadFile=File(...)):
     if len(data)>12_000_000:
         raise HTTPException(413,'Audio exceeds 12 MB')
     try:
-        from faster_whisper import WhisperModel
+        from faster_whisper import WhisperModel, vad
     except ImportError:
         raise HTTPException(501,'Local ASR is optional. Install requirements-voice.txt then restart.')
-    model_dir = Path(os.getenv('CAL_ASR_MODEL', (Path(os.getenv('LOCALAPPDATA', DATA)) / 'CognitiveAgentLab' / 'models' / 'whisper-small')))
-    if not model_dir.is_dir():
-        raise HTTPException(503, f'请先安装本地语音模型到 {model_dir}')
+    model_dir = components.location('whisper')
+    if not model_dir:
+        raise HTTPException(503, '请在模型管理中下载 Whisper small。')
     with asr_lock:
         try:
             if not hasattr(app.state, 'asr'):
+                # The Lite installer keeps the Silero weights with the downloaded Whisper pack.
+                assets = components.vad_dir(model_dir)
+                if (assets / 'silero_vad_v6.onnx').is_file():
+                    vad.get_assets_path = lambda: str(assets)
                 app.state.asr = WhisperModel(str(model_dir), device='cpu', compute_type='int8', local_files_only=True)
             segments, info = app.state.asr.transcribe(io.BytesIO(data), vad_filter=True, beam_size=3)
             return {'text': ' '.join(s.text.strip() for s in segments).strip(), 'language': info.language}

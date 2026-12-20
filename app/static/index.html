@@ -1,58 +1,167 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cognitive Agent Lab</title><style>
-:root{color-scheme:dark;--bg:#111417;--panel:#1a1e22;--border:#30363b;--text:#e9eeee;--muted:#869299;--accent:#9ce1c7;--darkgreen:#1d3d35;--hover:#252d30}*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.shell{height:100vh;min-height:650px;display:grid;grid-template-columns:226px minmax(360px,1fr) 365px}.sidebar{background:#15191c;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:26px 15px}.brand{display:flex;gap:12px;align-items:center;margin:0 6px 42px}.logo{width:34px;height:34px;background:var(--accent);color:#12241e;border-radius:11px;display:grid;place-items:center;font-size:19px;font-weight:700}.brand strong{font-size:13px;letter-spacing:.10em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.08em}.label{font-size:10px;letter-spacing:.13em;color:#6e7b82;margin:15px 11px 8px}.nav{display:flex;align-items:center;gap:12px;width:100%;color:#a4b0b5;background:transparent;border:0;border-radius:9px;padding:11px;text-align:left}.nav:hover,.nav.active{background:#26312f;color:var(--accent)}.nav span:first-child{width:20px;text-align:center;font-size:17px}.spacer{flex:1}.device{background:#20272a;border:1px solid var(--border);padding:12px;border-radius:12px;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#db8b79;margin-right:7px}.dot.on{background:#8ad1b3}.device p{color:var(--muted);font-size:11px;margin:8px 0 0}.center{display:flex;flex-direction:column;min-width:0}.top{height:86px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 29px;gap:12px}.eyebrow{text-transform:uppercase;letter-spacing:.16em;color:var(--accent);font-size:10px}.top h1{font-weight:520;font-size:22px;margin:2px 0}.status{color:var(--muted);font-size:12px;text-align:right}.status strong{color:var(--accent);font-weight:500}.content{flex:1;overflow:auto;padding:25px 30px 14px}.hero{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:24px}.hero h2{margin:0;font-size:18px;font-weight:520}.hero p{margin:6px 0 0;color:var(--muted);font-size:12px}.tag{padding:6px 11px;border-radius:20px;border:1px solid #355148;color:var(--accent);white-space:nowrap;font-size:11px}.transcript{display:flex;flex-direction:column;gap:16px;min-height:200px}.empty{border:1px dashed #354045;border-radius:14px;padding:55px 20px;text-align:center;color:var(--muted)}.empty .glyph{font-size:30px;color:var(--accent);margin-bottom:11px}.bubble{max-width:88%;padding:14px 17px;border-radius:14px;background:var(--panel);border:1px solid var(--border);white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{margin-left:auto;background:#23342f;border-color:#385447}.who{color:var(--accent);font-size:10px;letter-spacing:.1em;margin-bottom:6px}.time{color:#7f8d92;font-size:10px;margin-top:9px}.composer{border-top:1px solid var(--border);padding:17px 27px 23px}.inputrow{display:flex;align-items:end;gap:10px;background:#1b2224;border:1px solid #3b484a;border-radius:14px;padding:9px}.inputrow textarea{resize:none;min-height:50px;max-height:135px;flex:1;background:transparent;color:var(--text);border:0;outline:0;padding:9px}.button{border:1px solid #3c4a4b;background:#283235;color:#dbe5e5;padding:10px 13px;border-radius:9px;white-space:nowrap}.button:hover{background:#354448}.button.primary{color:#17302a;background:var(--accent);border-color:var(--accent);font-weight:650}.subcontrols{display:flex;gap:12px;align-items:center;margin-top:11px;flex-wrap:wrap;color:var(--muted);font-size:11px}.subcontrols label{display:flex;gap:6px;align-items:center}.right{border-left:1px solid var(--border);background:#171b1e;padding:23px 20px;overflow:auto}.card{border:1px solid var(--border);background:#1d2226;border-radius:13px;margin-bottom:17px;overflow:hidden}.cardhead{padding:15px 17px;display:flex;align-items:center;justify-content:space-between}.cardhead strong{font-size:13px;font-weight:540}.small{font-size:11px;color:var(--muted)}.live{color:var(--accent)}.camera{height:208px;background:radial-gradient(circle at 50% 40%,#2e3c3d,#131a1e 68%);position:relative;display:flex;justify-content:center;align-items:center;color:#7a8a90;overflow:hidden}.camera video{width:100%;height:100%;object-fit:cover;display:none}.camico{font-size:28px;opacity:.7}.camfoot{display:flex;gap:7px;padding:12px}.camfoot .button{flex:1;font-size:11px;padding:8px 5px}.pad{padding:0 17px 17px}.fieldlabel{font-size:10px;color:#8e9fa5;letter-spacing:.1em;margin:12px 0 6px;text-transform:uppercase}.input{width:100%;background:#14191c;color:#e5ecec;border:1px solid #374347;border-radius:8px;padding:10px;outline:none}.input:focus{border-color:var(--accent)}.row{display:flex;gap:7px}.row>*{min-width:0}.row select{flex:1}.divider{height:1px;background:var(--border);margin:14px 0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#151b1e;border:1px solid #2c363b;border-radius:9px;padding:12px}.metric strong{display:block;font-size:19px;font-weight:550;color:#d6eae3}.metric small{font-size:10px;color:#87959b}.hint{color:var(--muted);font-size:11px;line-height:1.7;margin:12px 0}.scrollbox{max-height:145px;overflow:auto;font-size:11px;color:#a9b9b8}.overlay{display:none;position:fixed;inset:0;background:#050708c9;z-index:20;align-items:center;justify-content:center}.modal{width:min(520px,92vw);background:#1c2326;border:1px solid #40504c;border-radius:17px;padding:26px}.modal h3{margin:0 0 12px}.modal textarea{height:170px;resize:vertical}.flash{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#293c36;border:1px solid #5e917c;color:#eafff4;padding:11px 17px;border-radius:9px;z-index:30;display:none;max-width:86vw}.switch{display:flex;gap:5px;background:#151c1e;border:1px solid #2a3838;border-radius:8px;padding:4px}.switch button{border:0;background:transparent;color:#849495;border-radius:6px;padding:6px 9px;font-size:11px}.switch button.active{color:#bdf3db;background:#2a493f}@media(max-width:1150px){.shell{grid-template-columns:185px minmax(330px,1fr) 305px}.right{padding:15px}.content{padding:22px}.top{padding:0 20px}}@media(max-width:850px){.shell{display:block;height:auto}.sidebar{display:block;padding:15px}.brand{margin-bottom:10px}.nav{display:inline-flex;width:auto}.label,.spacer,.device{display:none}.top{height:76px}.center{height:70vh;min-height:500px}.right{border-top:1px solid var(--border);border-left:0}.camera{height:270px}}
-#deviceDialog{color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:16px;width:min(470px,92vw);max-height:90vh;padding:0;box-shadow:0 16px 72px #0008}#deviceDialog::backdrop{background:#080b0ed1}#deviceDialog header,#deviceDialog footer{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}#deviceDialog h2{margin:0;font-size:19px}#deviceDialog section{padding:14px 22px;border-top:1px solid var(--border)}#deviceDialog label{display:block;margin-bottom:8px;font-weight:550}#deviceDialog footer{border-top:1px solid var(--border)}#deviceMessage{margin:0;color:var(--muted);font-size:12px}#deviceDialog button:focus-visible,#deviceDialog select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.time .replay{padding:2px 8px;margin-left:10px;font-size:11px}#voiceStatus{color:var(--accent)}</style><link rel="stylesheet" href="/static/models.css"></head><body><div class="shell"><aside class="sidebar"><div class="brand"><div class="logo">◈</div><div><strong>COGNITIVE</strong><small>AGENT LAB / LOCAL</small></div></div><div class="label">WORKSPACE</div><button class="nav active" data-mode="conversation"><span>◎</span> Conversation</button><button class="nav" data-mode="vision"><span>◉</span> Vision Perception</button><button class="nav" data-mode="agent"><span>♧</span> Agent Memory</button><button class="nav" data-mode="experiment"><span>⌁</span> Experiment</button><div class="label">LIBRARY</div><button class="nav" id="agentsButton"><span>▤</span> Manage Agents</button><button class="nav" id="exportButton"><span>⇩</span> Export Records</button><button class="nav" id="clearButton"><span>⌫</span> Clear Records</button><div class="spacer"></div><button class="nav" id="openDevices"><span aria-hidden="true">⚙</span>设置</button><div class="device"><div><span id="healthDot" class="dot"></span><b id="healthText">正在启动本地推理引擎…</b></div><p>Local-first · 127.0.0.1<br>Microphone and camera require your permission.</p></div></aside><main class="center"><header class="top"><div><div class="eyebrow">COGNITIVE AGENT LAB / 0.3.4</div><h1 id="pageName">Live Conversation</h1></div><div class="status"><strong id="modelTop">No model selected</strong><br><span id="runStatus">Waiting for connection</span></div></header><section class="content"><div class="hero"><div><h2 id="heroTitle">A space for two ways of thinking.</h2><p id="heroDesc">Listen, observe and respond — all on your own machine.</p></div><span class="tag" id="modeTag">● LOCAL SESSION</span></div><div class="transcript" id="transcript"><div class="empty" id="empty"><div class="glyph">◌</div>No interactions yet.<br><small>Your conversation will appear here.</small></div></div></section><footer class="composer"><div class="inputrow"><textarea id="prompt" placeholder="输入内容或使用麦克风开始对话…  Enter 发送 / Shift+Enter 换行"></textarea><button class="button" id="recordButton" title="录音转文字（需安装本地 ASR）">◉ Mic</button><button class="button primary" id="sendButton">Send ↗</button></div><div class="subcontrols"><label><input type="checkbox" id="addVision"> 附带摄像头画面</label><label><input type="checkbox" id="voiceOut" checked> 自动朗读回复</label><label><input type="checkbox" id="continuous"> 连续语音对话</label><button class="button" id="interrupt" disabled>停止朗读</button><span id="voiceStatus" role="status"></span><span id="speechState">ASR: optional / manual recording</span></div></footer></main><aside class="right"><div class="card"><div class="cardhead"><strong>Visual Perception</strong><span class="small" id="camStatus">● CAMERA OFF</span></div><div class="camera" id="camera"><div id="cameraPlaceholder" style="text-align:center"><div class="camico">▣</div><small>Camera preview is disabled</small></div><video id="video" muted autoplay playsinline></video><canvas id="snapshot" style="display:none"></canvas></div><div class="camfoot"><button class="button" id="toggleCamera">Enable camera</button><button class="button" id="analyzeCamera">Analyze frame</button></div><div class="pad"><label><input type="checkbox" id="watch"> 每 15 秒观察一次环境</label></div></div><div class="card"><div class="cardhead"><strong>对话模型</strong><span id="providerBadge" class="small live">OLLAMA</span></div><div class="pad"><div id="mainCloud" hidden><button id="manageCloud" class="button">设置 GPT 模型</button></div><div id="mainLocal"><div class="fieldlabel">ACTIVE QWEN MODEL</div><div class="row"><select id="modelSelect" class="input"><option value="">Select a local Qwen model</option></select><button class="button" id="refreshModels" title="刷新">↻</button></div><div class="fieldlabel">DOWNLOAD MODEL (OLLAMA TAG)</div><div class="row"><input class="input" id="pullName" value="qwen3-vl:2b" list="localTags" aria-label="模型标签"><datalist id="localTags"><option value="qwen3-vl:2b"><option value="qwen3:4b"></datalist><button class="button" id="pullButton">Pull</button></div><p class="hint">模型由内置引擎运行。首次下载需要网络，推理可离线运行。选择视觉模型才能分析摄像头画面。</p></div><div class="divider"></div><div class="metrics"><div class="metric"><strong id="modelCount">—</strong><small>Installed models</small></div><div class="metric"><strong id="responseTime">—</strong><small>Last inference (s)</small></div></div></div></div><div class="card"><div class="cardhead"><strong>Agent & Research</strong><span class="small">CONFIGURATION</span></div><div class="pad"><div class="fieldlabel">MEMORY PERSONA</div><select class="input" id="agentSelect"><option value="">Generic assistant (no persona)</option></select><details id="memoryPanel" hidden><summary>人物记忆条目</summary><div class="scrollbox" id="memoryList"></div><select class="input" id="memorySource" aria-label="资料来源"><option value="original">原始人物资料</option><option value="participant">参与者陈述</option><option value="hypothesis">待验证的模型推测</option></select><textarea class="input" id="memoryText" maxlength="1000" placeholder="记录一条记忆及其依据"></textarea><button class="button" id="addMemory">保存记忆</button></details><div class="fieldlabel">RESEARCH INSTRUCTIONS</div><textarea class="input" id="system" rows="3" placeholder="例如：观察交流过程中信息如何被重新解释；只根据实际证据回答。"></textarea><div class="divider"></div><div class="small">SESSION ACTIVITY</div><div class="scrollbox" id="activity">No observations recorded.</div></div></div></aside></div><div class="overlay" id="agentOverlay"><div class="modal"><h3>Agent Memory / 人物记忆</h3><p class="hint">仅导入获得授权的人物信息。所有资料保存在本机 SQLite 数据库中。模拟代理不应冒充真实人物。</p><div class="fieldlabel">AGENT NAME</div><input class="input" id="agentName" placeholder="例如：B / Digital counterpart"><div class="fieldlabel">AUTHORIZED MEMORY NOTES</div><textarea class="input" id="agentBackground" placeholder="个人背景、经历、语言习惯、价值观……"></textarea><div class="row" style="justify-content:flex-end;margin-top:17px"><button class="button" id="closeAgent">Cancel</button><button class="button primary" id="saveAgent">Create Agent</button></div></div></div><dialog id="deviceDialog" aria-labelledby="deviceTitle">
-<header><h2 id="deviceTitle">设置</h2><button id="closeDevices" class="button" aria-label="关闭设置">完成</button></header>
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COGNITIVE AGENT LAB</title>
+<link rel="stylesheet" href="/static/icons.css">
+<link rel="stylesheet" href="/static/workspace.css">
+<link rel="stylesheet" href="/static/models.css">
+</head><body>
+<div class="shell" id="shell">
+<aside class="sidebar" aria-label="主导航">
+<div class="brand"><span class="brand-mark"><i class="ic i-audio-lines" aria-hidden="true"></i></span><div class="wordmark"><strong>Cognitive</strong><small>AGENT LAB</small></div></div>
+<button class="fold" id="foldSidebar" aria-label="收起侧栏" aria-expanded="true" title="收起侧栏"><i class="ic i-chevron-left" aria-hidden="true"></i></button>
+<div class="side-search"><i class="ic i-search" aria-hidden="true"></i><input type="search" id="findRecord" placeholder="搜索最近记录…" aria-label="搜索最近记录"><kbd>Ctrl K</kbd></div>
+<nav class="work-nav" aria-label="工作区">
+<button class="nav" data-mode="conversation" aria-current="page" title="实时对话" aria-label="实时对话"><i class="ic i-house" aria-hidden="true"></i><span>实时对话</span></button>
+<button class="nav" data-mode="vision" title="视觉观察" aria-label="视觉观察"><i class="ic i-scan-eye" aria-hidden="true"></i><span>视觉观察</span></button>
+<button class="nav" data-mode="agent" title="人物记忆" aria-label="人物记忆"><i class="ic i-users" aria-hidden="true"></i><span>人物记忆</span></button>
+<button class="nav" data-mode="experiment" title="实验记录" aria-label="实验记录"><i class="ic i-flask-conical" aria-hidden="true"></i><span>实验记录</span></button>
+</nav>
+<div class="recent-section"><h2><i class="ic i-history" aria-hidden="true"></i> 最近记录</h2><div id="recentList"></div></div>
+<div class="side-bottom">
+<button id="getStarted" class="nav" hidden aria-label="下载本地模型" title="下载本地模型"><i class="ic i-download" aria-hidden="true"></i><span>下载本地模型</span></button>
+<button class="nav" id="sideListen" aria-pressed="false" title="连续语音对话" aria-label="连续语音对话"><i class="ic i-mic" aria-hidden="true"></i><span>连续语音对话</span></button><button class="nav" id="exportButton" title="导出记录" aria-label="导出记录"><i class="ic i-download" aria-hidden="true"></i><span>导出记录</span></button><button class="nav" id="openDevices" title="设置" aria-label="设置"><i class="ic i-settings" aria-hidden="true"></i><span>设置</span></button>
+<div class="side-meta"><span id="healthDot" class="dot"></span><span id="healthText">正在连接本地引擎…</span><span class="version">v0.5.3</span></div>
+</div></aside>
+<main class="center"><header class="top"><div class="crumb"><span>工作区</span><i class="ic i-chevron-right" aria-hidden="true"></i><h1 id="pageName">实时对话</h1></div>
+<button class="button tools-link" id="showTools"><i class="ic i-sliders-horizontal" aria-hidden="true"></i> 会话工具</button></header>
+<div class="page-tools">
+<label class="dialogue-style" for="dialogueStyle">对话风格
+<select id="dialogueStyle" title="从下一条消息起生效"><option value="standard">标准助手</option><option value="xiaozhi">小智式自然聊天</option></select></label>
+<button class="button" id="chooseModel" title="打开模型管理"><i class="ic i-cpu" aria-hidden="true"></i><span id="modelTop">选择模型</span><i class="ic i-chevron-down" aria-hidden="true"></i></button>
+<button class="button" id="copyTranscript" disabled><i class="ic i-copy" aria-hidden="true"></i> 复制记录</button>
+</div>
+<section class="paper" aria-label="对话记录"><div class="transcript" id="transcript"></div></section>
+<footer class="composer">
+<div id="liveWords" aria-label="实时转写" hidden></div>
+<div class="compose-box"><textarea id="prompt" aria-label="输入消息" placeholder="输入消息，或使用下方麦克风…" rows="2"></textarea>
+<div class="compose-actions"><div class="switches"><label><input type="checkbox" id="addVision"> 附带画面</label><label><input type="checkbox" id="voiceOut" checked> 朗读回复</label></div>
+<button class="send" id="sendButton" title="发送 · Enter" aria-label="发送消息"><i class="ic i-arrow-up" aria-hidden="true"></i></button></div></div>
+<div class="audio-wrap">
+<div class="transport"><button id="recordButton" class="record" aria-label="开始单次录音" title="开始单次录音"><i class="ic i-mic" aria-hidden="true"></i></button>
+<div class="transport-info"><span id="speechState">麦克风待命</span><time id="micTime">00:00</time></div>
+<div id="levelMeter" class="meter" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+<button id="quickAudio" class="transport-settings" title="音频设备设置" aria-label="音频设备设置"><i class="ic i-chevron-down" aria-hidden="true"></i></button>
+</div></div>
+<div class="play-state" role="status"><span id="runStatus"></span><span id="voiceStatus"></span><button id="interrupt" class="text-btn" disabled>停止朗读</button></div>
+</footer></main></div>
+<template id="emptyTranscript"><div class="empty" id="empty"><span class="empty-mark"><i class="ic i-messages-square" aria-hidden="true"></i></span><h2></h2><p></p></div></template>
+<dialog id="toolsDialog" aria-labelledby="toolsTitle"><header class="dialog-head"><h2 id="toolsTitle">会话工具</h2><button id="closeTools" class="icon-button" title="关闭会话工具" aria-label="关闭会话工具"><i class="ic i-x" aria-hidden="true"></i></button></header>
+<div class="tool-scroll"><div class="tool-check"><label><input type="checkbox" id="continuous"> 连续语音对话</label></div>
+<div class="card"><div class="cardhead"><strong>视觉观察</strong><span class="small" id="camStatus">未开启</span></div><div class="camera" id="camera"><div id="cameraPlaceholder" ><div class="camico"><i class="ic i-video" aria-hidden="true"></i></div><small>摄像头预览已关闭</small></div><video id="video" muted autoplay playsinline></video><canvas id="snapshot" style="display:none"></canvas></div><div class="camfoot"><button class="button" id="toggleCamera">开启摄像头</button><button class="button" id="analyzeCamera">分析画面</button></div><div class="pad"><label><input type="checkbox" id="watch"> 每 15 秒观察一次环境</label></div></div><div class="card"><div class="cardhead"><strong>对话模型</strong><span id="providerBadge" class="small live">OLLAMA</span></div><div class="pad"><div id="mainCloud" hidden><button id="manageCloud" class="button">设置在线模型</button></div><div id="mainLocal"><div class="fieldlabel">当前本地模型</div><div class="row"><select id="modelSelect" class="input"><option value="">选择本地模型</option></select><button class="button" id="refreshModels" title="刷新">↻</button></div><div class="fieldlabel">下载模型</div><div class="row"><input class="input" id="pullName" value="qwen3-vl:2b" list="localTags" aria-label="模型标签"><datalist id="localTags"></datalist><button class="button" id="pullButton">下载</button></div><p class="hint">模型由本机引擎运行。首次下载需要网络，推理可离线运行。选择视觉模型才能分析摄像头画面。</p></div><div class="divider"></div><div class="metrics"><div class="metric"><strong id="modelCount">—</strong><small>已安装模型</small></div><div class="metric"><strong id="responseTime">—</strong><small>上次生成（秒）</small></div></div></div></div><div class="card"><div class="cardhead"><strong>人物与实验</strong></div><div class="pad"><div class="fieldlabel">当前人物</div><button id="agentsButton" class="button create-agent"><i class="ic i-plus" aria-hidden="true"></i> 新建人物</button><select class="input" id="agentSelect"><option value="">通用助手</option></select><details id="memoryPanel" hidden><summary>人物记忆条目</summary><div class="scrollbox" id="memoryList"></div><select class="input" id="memorySource" aria-label="资料来源"><option value="original">原始人物资料</option><option value="participant">参与者陈述</option><option value="hypothesis">待验证的模型推测</option></select><textarea class="input" id="memoryText" maxlength="1000" placeholder="记录一条记忆及其依据"></textarea><button class="button" id="addMemory">保存记忆</button></details><div class="fieldlabel">附加指令</div><textarea class="input" id="system" rows="3" placeholder="例如：观察交流过程中信息如何被重新解释；只根据实际证据回答。"></textarea><div class="divider"></div><div class="small">最近活动</div><div class="scrollbox" id="activity">暂无记录。</div></div></div>
+<div class="tool-end"><button class="button danger-link" id="clearButton"><i class="ic i-trash-" aria-hidden="true"></i>2 清空对话记录</button></div>
+</div></dialog>
+<dialog id="agentOverlay" class="agent-dialog" aria-labelledby="agentTitle"><div class="modal"><h3 id="agentTitle">新建人物</h3><p class="hint">仅导入获得授权的人物信息。资料保存在本机。使用在线模型时，所选人物的资料和记忆会发送给相应服务商。模拟代理不应冒充真实人物。</p><div class="fieldlabel">人物名称</div><input class="input" id="agentName" placeholder="例如：B / Digital counterpart"><div class="fieldlabel">已授权的人物资料</div><textarea class="input" id="agentBackground" placeholder="个人背景、经历、语言习惯、价值观……"></textarea><div class="row" style="justify-content:flex-end;margin-top:17px"><button class="button" id="closeAgent">取消</button><button class="button primary" id="saveAgent">创建人物</button></div></div></dialog><dialog id="deviceDialog" aria-labelledby="deviceTitle">
+<header class="settings-head"><button id="closeDevices" class="back" aria-label="返回工作区"><i class="ic i-arrow-left" aria-hidden="true"></i> 返回</button><h2 id="deviceTitle">设置</h2></header>
 <nav class="settings-pages" aria-label="设置分类">
-<button type="button" id="devicesPageButton" aria-controls="devicesPage" aria-pressed="true">设备与语音</button>
-<button type="button" id="modelsPageButton" aria-controls="modelsPage" aria-pressed="false">模型管理</button>
+<button type="button" id="devicesPageButton" aria-controls="devicesPage" aria-pressed="true"><i class="ic i-mic" aria-hidden="true"></i> 设备与语音</button>
+<button type="button" id="modelsPageButton" aria-controls="modelsPage" aria-pressed="false"><i class="ic i-cpu" aria-hidden="true"></i> 模型管理</button>
 </nav>
 <div id="devicesPage">
+<section id="audioDownloads"><div><strong>语音模型</strong><p class="hint" id="audioPackSummary">正在检查语音模型…</p></div>
+<button class="button" id="manageAudioPacks"><i class="ic i-download" aria-hidden="true"></i> 管理与下载</button></section>
 <section><div class="row"><button class="button" id="allDevices">授权并列出全部设备</button><button class="button" id="resetAccess">重置授权</button></div><p id="deviceCounts" class="hint" aria-live="polite"></p></section>
+<section><label for="streamVoiceMode">语音处理模式</label><select class="input" id="streamVoiceMode"><option value="stream" selected>本地流式 · 中英文</option><option value="classic">整段识别 · Whisper 多语言</option></select><p class="hint">流式模式边听边显示文字，停顿后发送。Kokoro 音色分段连续播放，Windows 系统音色使用原有朗读方式。</p></section>
 <section><label for="micDevice">音频输入 · 麦克风</label><div class="row"><select class="input" id="micDevice"></select><button class="button" id="micAccess">授权麦克风</button></div></section>
 <section><label for="speakerDevice">音频输出 · 扬声器或耳机</label><div class="row"><select class="input" id="speakerDevice"></select><button class="button" id="testOutput">播放测试语音</button></div></section>
 <section><label for="cameraDevice">视频输入 · 摄像机</label><div class="row"><select class="input" id="cameraDevice"></select><button class="button" id="cameraAccess">授权摄像机</button></div></section>
 <section><label for="voicePreset">离线朗读音色</label><div class="row"><select class="input" id="voicePreset"></select><button class="button" id="previewPreset">试听音色</button></div>
 <label for="voiceSpeed" class="hint">语速</label><select id="voiceSpeed" class="input"><option value="0.85">舒缓 · 0.85×</option><option value="1">正常 · 1×</option><option value="1.15">轻快 · 1.15×</option></select></section>
-<section><label><input id="cudaEnabled" type="checkbox" checked> CUDA 加速 · Qwen 对话与视觉</label><p id="computeState" class="hint" aria-live="polite"></p></section>
+<section><label><input id="cudaEnabled" type="checkbox" checked> CUDA 加速 · 本地对话与视觉</label><p id="computeState" class="hint" aria-live="polite"></p></section>
 <footer><p id="deviceMessage" role="status"></p><button class="button" id="refreshDevices">刷新列表</button></footer>
 </div>
 <div id="modelsPage" hidden>
-<section><label for="provider">推理服务</label><select id="provider" class="input">
-<option value="local">本机 · Qwen</option><option value="openai">联网 · OpenAI API</option></select></section>
-<div id="cloudOptions" hidden><section><label for="gptModel">GPT 模型 ID</label><input id="gptModel" class="input" value="gpt-5.4-mini" maxlength="150" autocomplete="off">
+<div id="modelTabs" role="group" aria-label="模型分类">
+<button type="button" aria-pressed="true" id="chatPacks"><i class="ic i-messages-square" aria-hidden="true"></i> 对话与视觉</button>
+<button type="button" aria-pressed="false" id="voicePacks"><i class="ic i-audio-lines" aria-hidden="true"></i> 语音模型</button>
+</div>
+<div id="speechPacks" hidden>
+<section class="resource-panel">
+<h3>离线语音模型</h3><p class="library-hint">选择一种语音识别方式，需要朗读时再下载音色。下载完成后可直接切换。</p>
+<div id="recognitionPacks"></div>
+</section>
+<section class="resource-panel"><h3>回复朗读</h3><div id="narratorPacks"></div></section>
+</div>
+<div id="chatLibrary">
+<section class="model-provider"><label for="provider">推理服务</label><select id="provider" class="input">
+<option value="local">本机 · Ollama</option>
+<option value="qwen">联网 · 通义千问 Qwen（阿里云百炼）</option>
+<option value="doubao">联网 · 豆包（火山方舟）</option>
+<option value="openai">联网 · OpenAI API</option></select></section>
+<div id="cloudOptions" hidden>
+<section id="qwenOptions" hidden>
+<div class="cloud-fields">
+<label for="qwenModel">千问模型
+<select id="qwenModel" class="input">
+<option value="qwen3.5-flash">Qwen3.5 Flash · 快速对话</option>
+<option value="qwen3.5-plus">Qwen3.5 Plus · 综合问答</option>
+<option value="qwen3-vl-plus">Qwen3 VL Plus · 视觉理解</option>
+</select></label>
+<label for="qwenRegion">API Key 所属地域
+<select id="qwenRegion" class="input"><option value="cn-beijing">北京</option><option value="ap-southeast-1">新加坡</option></select></label>
+</div>
+<p class="hint">支持流式对话和摄像头识图，无需下载模型。按百炼账户用量计费。</p>
+<p class="hint">百炼会收到本轮文字、附带画面、附加指令、所选人物资料和本地域的近期千问对话。语音转写与朗读在本机完成。</p>
+</section>
+<section id="doubaoOptions" hidden>
+<div class="cloud-fields">
+<label for="doubaoModel">豆包模型
+<select id="doubaoModel" class="input">
+<option value="doubao-seed-2-1-lite-260915">豆包 Seed 2.1 Lite · 日常对话</option>
+<option value="doubao-seed-2-1-pro-260915">豆包 Seed 2.1 Pro · 复杂任务</option>
+<option value="doubao-seed-2-0-mini-260428">豆包 Seed 2.0 Mini · 快速回复</option>
+<option value="custom">自定义模型或接入点</option>
+</select></label>
+<label for="doubaoId">模型 ID 或接入点 ID
+<input class="input" id="doubaoId" maxlength="128" autocomplete="off" spellcheck="false" placeholder="doubao-… 或 ep-…" aria-describedby="doubaoHint" readonly></label>
+</div>
+<p class="hint" id="doubaoHint"></p>
+<p class="hint">火山方舟按用量计费。发送本轮文字、附带画面、附加指令、所选人物资料和近期豆包对话。语音转写与朗读在本机完成。</p>
+</section>
+<section id="gptOptions" hidden><label for="gptModel">GPT 模型 ID</label><input id="gptModel" class="input" value="gpt-5.4-mini" maxlength="150" autocomplete="off">
 <p class="hint">按你的 OpenAI 项目计费。发送本轮文字、同人物同模式的近期 GPT 对话、所选人物资料和附带的摄像头帧。麦克风转写与朗读在本机完成。</p></section>
-<section><label for="apiKey">OpenAI API Key</label><form class="row" id="keyForm"><input type="password" class="input" id="apiKey" maxlength="1024" autocomplete="off" placeholder="输入后保存到 Windows 凭据管理器"><button class="button">保存</button></form>
-<p class="hint" id="keyState" role="status"></p><button type="button" class="button" id="removeKey" hidden>移除已保存的密钥</button></section></div>
+<section><label id="keyLabel" for="apiKey">API Key</label>
+<form class="row" id="keyForm"><input type="password" class="input" id="apiKey" required maxlength="1024" autocomplete="off" placeholder="输入后保存到 Windows 凭据管理器"><button class="button" id="saveKey">保存</button></form>
+<div class="key-status"><p class="hint" id="keyState" role="status"></p><button type="button" class="text-btn" id="removeKey" hidden>移除已保存的密钥</button></div>
+<div id="cloudTest" hidden><button class="button" type="button" id="testCloud" disabled>测试连接</button>
+<span id="testResult" class="hint" role="status"></span></div>
+</section></div>
 <div id="localOptions">
+<section class="resource-panel" id="enginePanel" hidden><div id="enginePack"></div></section>
 <section class="active-model">
 <label for="settingsModel">当前对话与视觉模型</label>
 <div class="row"><select class="input" id="settingsModel"></select><button class="button" id="settingsRefresh">刷新</button></div>
 <p class="hint" id="modelListNote" role="status">切换后从下一次请求起生效。</p>
 </section>
-<section><h3>可用模型</h3><div id="modelLibrary"></div></section>
-<section><label for="settingsTag">按标签下载其他 Qwen 模型</label>
+<section class="library-panel" aria-labelledby="libraryTitle">
+<div class="library-heading"><h3 id="libraryTitle">本地模型库</h3><div id="libraryScope" class="library-scope" role="group" aria-label="安装状态">
+<button type="button" data-scope="all" aria-pressed="true">全部模型</button>
+<button type="button" data-scope="installed" aria-pressed="false">已安装 <span id="libraryInstalled">0</span></button></div></div>
+<p class="library-hint">首次下载需要联网，之后可离线使用。卡片容量为模型文件大小。</p>
+<div class="library-filters"><label class="library-search"><i class="ic i-search" aria-hidden="true"></i><input type="search" id="modelSearch" aria-label="搜索模型" placeholder="搜索模型名称或标签"></label>
+<select id="modelCategory" class="input" aria-label="筛选模型用途"><option value="">全部用途</option><option value="chat">文字对话</option><option value="vision">摄像头识图</option><option value="code">代码助手</option></select></div>
+<p id="libraryCount" role="status"></p>
+<div id="modelLibrary"></div><div id="libraryEmpty" hidden><p></p><button type="button" id="clearModelFilters" class="button">查看全部模型</button></div>
+</section>
+<section class="manual-model"><details><summary>手动输入模型标签</summary><label for="settingsTag" class="fieldlabel">模型库标签或其他本地 Qwen 标签</label>
 <form id="customModelForm" class="row"><input id="settingsTag" class="input" placeholder="例如 qwen3:8b" maxlength="150" required><button id="downloadTag" class="button">下载</button></form>
-<p class="hint">首次下载需要联网，模型就绪后可离线使用。</p></section>
+</details></section>
 <div class="transfer" id="transferBox" hidden><span id="transferText" role="status"></span><progress id="transferBar" max="100" aria-label="当前文件下载进度" hidden></progress></div>
-</div></div></dialog><div class="flash" id="toast"></div><script>
+</div></div></div></dialog><div class="flash" id="toast" role="status"></div><script>
 const $=id=>document.getElementById(id);let mode='conversation',stream=null,recorder=null,recordChunks=[],busy=false;
 function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',4200)}
 async function api(url,opts={}){let r;try{r=await fetch(url,opts)}catch(e){throw Error('连接本地服务失败：'+e.message)}let data;try{data=await r.json()}catch{throw Error('服务器返回了非 JSON 内容')}if(!r.ok)throw Error(data.detail||('HTTP '+r.status));return data}
 function fmtDate(v){return new Date(v*1000).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}
 function escapeText(x){return String(x)}
-function addBubble(kind,content,meta=''){const empty=$('empty');if(empty)empty.remove();const item=document.createElement('div');item.className='bubble '+kind;const head=document.createElement('div');head.className='who';head.textContent=kind==='user'?'HUMAN / INPUT':'AGENT / RESPONSE';const body=document.createElement('div');body.textContent=content;const foot=document.createElement('div');foot.className='time';foot.textContent=meta||new Date().toLocaleTimeString();if(kind==='assistant'&&meta!=='LOCAL SERVICE'){
+function addBubble(kind,content,meta=''){const empty=$('empty');if(empty)empty.remove();const item=document.createElement('div');item.className='bubble '+kind;const head=document.createElement('div');head.className='who';head.textContent=kind==='user'?'你':'助手';const body=document.createElement('div');body.textContent=content;const foot=document.createElement('div');foot.className='time';foot.textContent=meta||new Date().toLocaleTimeString();if(kind==='assistant'&&meta!=='LOCAL SERVICE'){
     const replay=document.createElement('button');
     replay.type='button';replay.className='button replay';replay.textContent='重听';
     replay.setAttribute('aria-label','重新朗读这条回复');
     replay.onclick=()=>speakReply(body.textContent);foot.append(replay);
-}item.append(head,body,foot);$('transcript').append(item);item.scrollIntoView({block:'end',behavior:'smooth'});return item}
-async function health(){const s=await api('/api/health');$('healthDot').classList.toggle('on',s.ollama);$('healthText').textContent=s.ollama?'本地推理引擎已就绪':'本地推理引擎未就绪';$('runStatus').textContent=s.ollama?'Local inference available':'刷新模型列表以重试';return s}
-async function loadAgents(){const d=await api('/api/agents');const select=$('agentSelect'),selected=select.value;select.replaceChildren(new Option('Generic assistant (no persona)',''));for(const a of d.agents)select.add(new Option(a.name,a.id));select.value=selected||''}
+}item.append(head,body,foot);$('transcript').append(item);$('transcript').parentElement.scrollTop=$('transcript').parentElement.scrollHeight;$('copyTranscript').disabled=false;return item}
+async function health(){if($('provider').value!=='local')return;const s=await api('/api/health');if($('provider').value!=='local')return;$('healthDot').classList.toggle('on',s.ollama);$('healthText').textContent=s.ollama?'本地推理引擎已就绪':s.needs_engine?'等待下载推理引擎':'本地推理引擎未就绪';return s}
+async function loadAgents(){const d=await api('/api/agents');const select=$('agentSelect'),selected=select.value;select.replaceChildren(new Option('通用助手',''));for(const a of d.agents)select.add(new Option(a.name,a.id));select.value=selected||''}
 function scope(){return 'mode='+mode+'&persona='+($('agentSelect').value||0)}
-async function loadEvents(){const key=scope();let data=await api('/api/events?limit=120&'+key);if(key!==scope())return;$('transcript').replaceChildren();const list=data.events.filter(x=>x.mode===mode&&(x.kind==='user'||x.kind==='assistant'));if(!list.length){$('transcript').innerHTML='<div class="empty" id="empty"><div class="glyph">◌</div>No interactions yet.<br><small>Your conversation will appear here.</small></div>'}else for(const x of list)addBubble(x.kind,x.content,fmtDate(x.ts)+' · '+x.model);const rec=data.events.slice(-5).reverse();$('activity').replaceChildren();for(const x of rec){const p=document.createElement('p');p.textContent=fmtDate(x.ts)+' · '+x.mode+' / '+x.kind+' · '+x.content.slice(0,74);$('activity').appendChild(p)}if(!rec.length)$('activity').textContent='No observations recorded.'}
-const pages={conversation:['Live Conversation','A space for two ways of thinking.','Live language dialogue with a local Qwen model.'],vision:['Visual Perception','Observe the same world.','Take a camera frame and ask the local visual model what is observable.'],agent:['Agent Memory','Memory is not experience.','Compare a simulated persona with its authorized source notes.'],experiment:['Cognitive Experiment','Same answer. Different mind?','Preserve timestamped interactions for later comparative analysis.']};
-function changeMode(m){if(m!==mode){stopSpeech();stopListening();$('watch').checked=false}mode=m;document.querySelectorAll('.nav[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('pageName').textContent=pages[m][0];$('heroTitle').textContent=pages[m][1];$('heroDesc').textContent=pages[m][2];$('modeTag').textContent='● '+m.toUpperCase()+' MODE';$('addVision').checked=m==='vision';loadEvents().catch(e=>toast(e.message))}
 let cameraRequest = 0;
 async function openCamera(id) {
     const request = ++cameraRequest;
@@ -66,19 +175,19 @@ async function openCamera(id) {
     next.getVideoTracks()[0].onended = () => { if (stream === next) {cameraOff();toast('摄像机已断开，请在设备设置中重新选择。')} };
     $('video').style.display='block';
     $('cameraPlaceholder').style.display='none';
-    $('camStatus').textContent='● CAMERA LIVE';
-    $('camStatus').style.color='#9ce1c7';
-    $('toggleCamera').textContent='Disable camera';
+    $('camStatus').textContent='预览中';
+    $('camStatus').style.color='#15803d';
+    $('toggleCamera').textContent='关闭摄像头';
 }
 async function cameraOn(){
     try { await openCamera(deviceId('videoinput')) }
     catch(e){toast('请检查摄像机连接、权限和设备设置。'+e.message)}
 }
-function cameraOff(){++cameraRequest;if($("watch"))$("watch").checked=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('video').srcObject=null;$('video').style.display='none';$('cameraPlaceholder').style.display='block';$('camStatus').textContent='● CAMERA OFF';$('camStatus').style.color='';$('toggleCamera').textContent='Enable camera'}
+function cameraOff(){++cameraRequest;if($("watch"))$("watch").checked=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('video').srcObject=null;$('video').style.display='none';$('cameraPlaceholder').style.display='block';$('camStatus').textContent='未开启';$('camStatus').style.color='';$('toggleCamera').textContent='开启摄像头'}
 function frame(){if(!stream||$('video').readyState<2)throw Error('请先开启摄像头');const c=$('snapshot'),v=$('video'),w=Math.min(v.videoWidth,960);c.width=w;c.height=Math.round(w*v.videoHeight/v.videoWidth);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.68).split(',')[1]}
 async function loadActivity(){try{const d=await api('/api/events?limit=5&'+scope());$('activity').replaceChildren();for(const x of d.events.reverse()){const p=document.createElement('p');p.textContent=fmtDate(x.ts)+' · '+x.kind+' · '+x.content.slice(0,55);$('activity').append(p)}}catch{}}
-document.querySelectorAll('.nav[data-mode]').forEach(b=>b.onclick=()=>changeMode(b.dataset.mode));$('sendButton').onclick=()=>send();$('prompt').onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('toggleCamera').onclick=()=>stream?cameraOff():cameraOn();$('analyzeCamera').onclick=()=>{changeMode('vision');send('请描述摄像头画面中能够直接观察到的物体、人物动作和环境。请明确区分观察事实与推测。',true)};
-$('agentsButton').onclick=()=>$('agentOverlay').style.display='flex';$('closeAgent').onclick=()=>$('agentOverlay').style.display='none';$('saveAgent').onclick=async()=>{try{const d=await api('/api/agents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('agentName').value,background:$('agentBackground').value})});await loadAgents();$('agentSelect').value=d.id;$('agentSelect').onchange();$('agentOverlay').style.display='none';$('agentName').value='';$('agentBackground').value='';changeMode('agent');toast('Agent created locally')}catch(e){toast(e.message)}};$('exportButton').onclick=()=>window.location.href='/api/events/export';$('clearButton').onclick=async()=>{if(!confirm('确定永久删除本地实验对话记录？人物资料不会被删除。'))return;await api('/api/events',{method:'DELETE'});await loadEvents();toast('Local records cleared')};
+document.querySelectorAll('.nav[data-mode]').forEach(b=>b.onclick=()=>changeMode(b.dataset.mode));$('sendButton').onclick=()=>send();$('prompt').onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('toggleCamera').onclick=()=>stream?cameraOff():cameraOn();$('analyzeCamera').onclick=async()=>{$('toolsDialog').close();await changeMode('vision');send('请描述摄像头画面中能够直接观察到的物体、人物动作和环境。请明确区分观察事实与推测。',true)};
+$('agentsButton').onclick=()=>$('agentOverlay').showModal();$('closeAgent').onclick=()=>$('agentOverlay').close();$('saveAgent').onclick=async()=>{try{const d=await api('/api/agents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('agentName').value,background:$('agentBackground').value})});await loadAgents();$('agentSelect').value=d.id;$('agentSelect').onchange();$('agentOverlay').close();$('agentName').value='';$('agentBackground').value='';changeMode('agent');toast('已创建人物')}catch(e){toast(e.message)}};$('exportButton').onclick=()=>window.location.href='/api/events/export';$('clearButton').onclick=async()=>{if(!confirm('确定永久删除本地实验对话记录？人物资料不会被删除。'))return;await api('/api/events',{method:'DELETE'});await loadEvents();refreshRecent();toast('已清空对话记录')};
 async function showMemories(){
     const id=$('agentSelect').value;
     $('memoryPanel').hidden=!id;
@@ -101,5 +210,5 @@ $('addMemory').onclick=async()=>{
 $('agentSelect').onchange=()=>{stopSpeech();stopListening();$('memoryText').value='';showMemories().catch(e=>toast(e.message));loadEvents().catch(e=>toast(e.message))};
 $('watch').onchange=()=>{if($('watch').checked){if(!stream||!activeModel()){$('watch').checked=false;return toast('先启用摄像头并选择视觉模型')}changeMode('vision');$('watch').checked=true}};
 setInterval(()=>{if($('watch').checked&&stream&&!busy&&!document.hidden&&!$('continuous').checked)send('描述此刻画面与上次观察之间可见的变化。',true)},15000);
-window.addEventListener('beforeunload',cameraOff);Promise.all([health(),loadAgents(),loadEvents()]).catch(e=>toast(e.message));
-</script><script src="/static/devices.js"></script><script src="/static/narration.js"></script><script src="/static/voice.js"></script><script src="/static/chat.js"></script><script src="/static/models.js"></script></body></html>
+window.addEventListener('beforeunload',cameraOff);loadAgents().catch(e=>toast(e.message));
+</script><script src="/static/devices.js"></script><script src="/static/stream-voice.js"></script><script src="/static/narration.js"></script><script src="/static/voice.js"></script><script src="/static/chat.js"></script><script src="/static/components.js"></script><script src="/static/models.js"></script><script src="/static/workspace.js"></script></body></html>

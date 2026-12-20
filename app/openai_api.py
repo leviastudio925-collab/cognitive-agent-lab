@@ -5,37 +5,18 @@ import re
 import urllib.error
 import urllib.request
 
-from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, SecretStr
+from fastapi import APIRouter, Depends, HTTPException
+
+from app import cloud_api
+from app.cloud_api import CredentialInput, desktop_request, transport
 
 CREDENTIAL = 'CognitiveAgentLab/OpenAI'
 ENDPOINT = 'https://api.openai.com/v1/responses'
-
-
-def desktop_request(request: Request):
-    host = request.headers.get('host', '')
-    origin = request.headers.get('origin')
-    if (host not in ('127.0.0.1:8765', 'localhost:8765') or
-            (origin is not None and origin != 'http://' + host) or
-            request.headers.get('sec-fetch-site') == 'cross-site'):
-        raise HTTPException(403, '请从本地工作台访问 OpenAI 设置和对话。')
-
-
 router = APIRouter(prefix='/api/openai', dependencies=[Depends(desktop_request)])
 
 
 def windows_key():
-    if os.name != 'nt':
-        return ''
-    import pywintypes
-    import win32cred
-    try:
-        blob = win32cred.CredRead(CREDENTIAL, win32cred.CRED_TYPE_GENERIC)['CredentialBlob']
-    except pywintypes.error as exc:
-        if exc.winerror == 1168:
-            return ''
-        raise HTTPException(503, 'Windows 凭据管理器暂时不可用。') from exc
-    return blob.decode('utf-16-le')
+    return cloud_api.windows_key(CREDENTIAL)
 
 
 def key_status():
@@ -49,32 +30,15 @@ def status():
     return key_status()
 
 
-class CredentialInput(BaseModel):
-    key: SecretStr
-
-
 @router.put('/key')
 def set_key(body: CredentialInput):
-    if os.name != 'nt':
-        raise HTTPException(400, '请在启动前设置 OPENAI_API_KEY 环境变量。')
-    import win32cred
-    value = body.key.get_secret_value().strip()
-    if not re.fullmatch(r'[\x21-\x7e]{12,1024}', value):
-        raise HTTPException(400, '密钥格式无效。')
-    try:
-        win32cred.CredWrite({'Type':win32cred.CRED_TYPE_GENERIC, 'TargetName':CREDENTIAL,
-                             'CredentialBlob':value, 'UserName':'OpenAI',
-                             'Persist':win32cred.CRED_PERSIST_LOCAL_MACHINE}, 0)
-    except OSError as exc:
-        raise HTTPException(503, '保存 Windows 凭据失败。') from exc
+    cloud_api.save_key(body, CREDENTIAL, 'OpenAI', 'OPENAI_API_KEY')
     return key_status()
 
 
 @router.delete('/key')
 def remove_key():
-    if windows_key():
-        import win32cred
-        win32cred.CredDelete(CREDENTIAL, win32cred.CRED_TYPE_GENERIC)
+    cloud_api.delete_key(CREDENTIAL)
     return key_status()
 
 
@@ -95,27 +59,6 @@ def response_payload(model, messages):
             'store':False, 'stream':True}
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
-
-
-transport = urllib.request.build_opener(NoRedirect())
-
-
-def events(response):
-    lines = []
-    for line in response:
-        line = line.rstrip(b'\r\n')
-        if line.startswith(b'data:'):
-            lines.append(line[5:].lstrip())
-        elif not line and lines:
-            yield json.loads(b'\n'.join(lines))
-            lines.clear()
-    if lines:
-        yield json.loads(b'\n'.join(lines))
-
-
 def text_deltas(payload):
     key = windows_key() or os.getenv('OPENAI_API_KEY')
     if not key:
@@ -125,7 +68,8 @@ def text_deltas(payload):
                                           'Content-Type':'application/json','Accept':'text/event-stream'})
     try:
         with transport.open(req, timeout=120) as res:
-            for event in events(res):
+            for data in cloud_api.event_data(res):
+                event = json.loads(data)
                 kind = event.get('type')
                 if kind in ('response.output_text.delta', 'response.refusal.delta'):
                     yield event['delta']
